@@ -99,7 +99,7 @@ jobs:
       - name: Sync upstream changes
         if: | # do not run the upstream sync action on the upstream repository
           steps.workflow-permission.outputs.has_permission == 'true' &&
-          vars.SCHEDULED_SYNC != 'false' && github.repository_owner != 'loopandlearn'
+          vars.SCHEDULED_SYNC != 'false' && github.repository_owner != 'loopandlearn' && github.ref_name == 'main'
         id: sync
         uses: aormsby/Fork-Sync-With-Upstream-action@v3.4.2
         with:
@@ -190,7 +190,7 @@ jobs:
   build:
     name: Build
     needs: [check_certs, check_status]
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     permissions:
       contents: write
     if:
@@ -200,7 +200,7 @@ jobs:
         (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
     steps:
       - name: Select Xcode version
-        run: "sudo xcode-select --switch /Applications/Xcode_27.0.app/Contents/Developer"
+        run: "sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer"
 
       - name: Checkout Repo for building
         uses: actions/checkout@v5
